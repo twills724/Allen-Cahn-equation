@@ -1,0 +1,41 @@
+function [errorFE,errorSI] = task_5_part_3()
+% Load the results from Task 1
+load('task5_data.mat','x','utime','utimeback','T','eps');
+% choose initial value %less than 1
+c0 = 0.5;
+% Exact solution
+uExact = c0 /sqrt(c0.^2+(1-c0.^2)*exp(-2*T))*ones(size(x));
+
+% Make all vectors column vectors
+x = x(:);
+uExact = uExact(:);
+uFE = utime(:,end);
+uSI = utimeback(:,end);
+
+% Maximum absolute errors
+errorFE = max(abs(uFE-uExact));
+errorSI = max(abs(uSI-uExact));
+
+fprintf('Forward Euler error: %.4e\n',errorFE);
+fprintf('Semi-implicit Euler error: %.4e\n',errorSI);
+
+% Compare over time at x=1 as spacial variable doesnt change C(t) 
+tau = T/(size(utime,2)-1);
+t = 0:tau:T;
+[~,mid] = min(abs(x-1));
+cE = c0./sqrt(c0^2+(1-c0^2)*exp(-2*t));
+figure;
+plot(t,cE,'k-','LineWidth',1.5);
+hold on;
+plot(t,utime(mid,:),'b--','LineWidth',1.2);
+plot(t,utimeback(mid,:),'r-.','LineWidth',1.2);
+xlabel('t');
+ylabel('c(t)');
+title('Solution at x = 1 over time');
+legend('Exact','Forward Euler','Semi-implicit','Location','best');
+grid on;
+
+print(gcf,'task5_comparison.png','-dpng','-r300');
+
+end
+
